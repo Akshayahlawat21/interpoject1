@@ -7,6 +7,9 @@ let level = 1;
 let progress = 0;
 let correctAnswer = 0;
 let timerInterval;
+let globalTimeLeft = 0;
+let isPaused = false;
+let gameStarted = false;
 
 let health = 5;
 let correctStreak = 0;
@@ -117,25 +120,29 @@ function getTimeByLevel() {
 }
 
 function startTimer() {
-  let timeLeft = getTimeByLevel();
-  timerEl.innerText = timeLeft;
-  timerEl.style.color = "";
+  globalTimeLeft = getTimeByLevel();
+  resumeTimer();
+}
+
+function resumeTimer() {
+  timerEl.innerText = globalTimeLeft;
+  timerEl.style.color = globalTimeLeft <= 3 ? "#ff4444" : "";
 
   clearInterval(timerInterval);
 
   timerInterval = setInterval(() => {
-    timeLeft--;
-    timerEl.innerText = timeLeft;
+    globalTimeLeft--;
+    timerEl.innerText = globalTimeLeft;
 
     // Timer warning — red color + sound for last 3 seconds
-    if (timeLeft <= 3) {
+    if (globalTimeLeft <= 3) {
       timerEl.style.color = "#ff4444";
-      if (timeLeft > 0) SoundEngine.playTimerTick();
+      if (globalTimeLeft > 0) SoundEngine.playTimerTick();
     } else {
       timerEl.style.color = "";
     }
 
-    if (timeLeft <= 0) {
+    if (globalTimeLeft <= 0) {
       clearInterval(timerInterval);
 
       health--;
@@ -158,6 +165,7 @@ function startTimer() {
 
 // 💀 game over
 function gameOver() {
+  gameStarted = false;
   clearInterval(timerInterval);
 
   document.getElementById("retryBtn").style.display = "block";
@@ -178,6 +186,7 @@ function gameOver() {
 
 // ▶️ start
 function startGame() {
+  gameStarted = true;
   document.getElementById("startScreen").style.display = "none";
 
   SoundEngine.playStart();
@@ -210,6 +219,7 @@ function restartGame() {
   progress = 0;
   health = 5;
   correctStreak = 0;
+  gameStarted = true;
 
   document.getElementById("retryBtn").style.display = "none";
   document.getElementById("feedbackMsg").innerText = "";
@@ -354,3 +364,22 @@ document.addEventListener("DOMContentLoaded", () => {
 updateHealth();
 setStartBackground();
 ThreeBg.init();
+
+// ── PAUSE LOGIC (VISIBILITY CHANGE) ──
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (gameStarted && health > 0) {
+      isPaused = true;
+      clearInterval(timerInterval);
+      const pauseScreen = document.getElementById("pauseScreen");
+      if(pauseScreen) pauseScreen.style.display = "flex";
+    }
+  } else {
+    if (isPaused) {
+      isPaused = false;
+      const pauseScreen = document.getElementById("pauseScreen");
+      if(pauseScreen) pauseScreen.style.display = "none";
+      resumeTimer();
+    }
+  }
+});

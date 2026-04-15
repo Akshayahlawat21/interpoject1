@@ -1,332 +1,227 @@
 // ═══════════════════════════════════════════════════════════
-// 🎮 MATH QUEST — THREE.JS 3D BACKGROUND
+// 🎮 MATH QUEST — THREE.JS NATURE BACKGROUND (KID THEME)
 // ═══════════════════════════════════════════════════════════
-// Animated floating math-themed shapes behind the game UI.
 
 const ThreeBg = (() => {
   let scene, camera, renderer;
-  let shapes = [];
-  let particles = [];
+  let clouds = [];
+  let boySprite, girlSprite;
   let clock;
   let animationId;
-
-  // ── Level color themes ──
-  // Soothing, softer twilight colors that still allow glows and red flashes to pop
-  const levelThemes = [
-    { bg: 0x1b203d, accent: 0x4fc3f7, glow: 0x81d4fa },   // Level 1-2: Soothing Twilight Blue
-    { bg: 0x16302b, accent: 0x69f0ae, glow: 0xb9f6ca },   // Level 3-4: Soft Deep Pine
-    { bg: 0x281938, accent: 0xb388ff, glow: 0xd1c4e9 },   // Level 5-6: Muted Lavender Night
-    { bg: 0x3a1e23, accent: 0xff8a80, glow: 0xffbcbf },   // Level 7-8: Dusty Warm Rose
-    { bg: 0x2d2613, accent: 0xffd54f, glow: 0xffe082 },   // Level 9-10: Soft Amber Dusk
-    { bg: 0x232938, accent: 0x82b1ff, glow: 0x80d8ff },   // Level 11+: Ocean Steel
-  ];
-
-  let currentTheme = levelThemes[0];
-  let targetBgColor = new THREE.Color(currentTheme.bg);
-  let currentBgColor = new THREE.Color(currentTheme.bg);
-
-  // ── Reactive state ──
-  let correctBoost = 0;
-  let wrongFlash = 0;
-  let levelUpBurst = false;
-
-  // ── Shape geometries ──
-  const geometryTypes = [
-    () => new THREE.IcosahedronGeometry(0.8, 0),
-    () => new THREE.BoxGeometry(1, 1, 1),
-    () => new THREE.OctahedronGeometry(0.8, 0),
-    () => new THREE.TorusKnotGeometry(0.5, 0.2, 64, 8),
-    () => new THREE.DodecahedronGeometry(0.7, 0),
-    () => new THREE.TetrahedronGeometry(0.8, 0),
-    () => new THREE.TorusGeometry(0.6, 0.2, 8, 16),
-    () => new THREE.ConeGeometry(0.5, 1.2, 6),
-  ];
+  let particles = [];
+  const skyColor = new THREE.Color(0xaee2ff);
 
   function init() {
-    // Scene
     scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(currentTheme.bg, 0.06);
+    scene.background = skyColor;
+    scene.fog = new THREE.Fog(0xaee2ff, 15, 30);
 
-    // Camera
     camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 0, 18);
+    camera.position.set(0, 0, 10);
 
-    // Renderer
     const canvas = document.getElementById("threeBg");
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(currentTheme.bg);
 
-    // Clock
     clock = new THREE.Clock();
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
     scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
-    dirLight.position.set(5, 10, 7);
+    const dirLight = new THREE.DirectionalLight(0xffffee, 0.6);
+    dirLight.position.set(5, 10, 5);
     scene.add(dirLight);
 
-    const pointLight = new THREE.PointLight(currentTheme.accent, 1.2, 30);
-    pointLight.position.set(0, 0, 10);
-    scene.add(pointLight);
+    createClouds();
+    loadCharacters();
 
-    // Create floating shapes
-    createShapes();
-
-    // Create star field
-    createStarField();
-
-    // Events
     window.addEventListener("resize", onResize);
-
-    // Start animation
     animate();
   }
 
-  function createShapes() {
-    const count = 18;
+  function createClouds() {
+    const cloudGeo = new THREE.DodecahedronGeometry(1.2, 1);
+    const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
 
-    for (let i = 0; i < count; i++) {
-      const geoFn = geometryTypes[Math.floor(Math.random() * geometryTypes.length)];
-      const geometry = geoFn();
+    for (let i = 0; i < 20; i++) {
+        const cloud = new THREE.Group();
+        for(let j=0; j<6; j++) {
+           const puff = new THREE.Mesh(cloudGeo, cloudMat);
+           puff.position.set((Math.random()-0.5)*2.5, (Math.random()-0.5)*1.2, (Math.random()-0.5)*1.5);
+           const s = 0.6 + Math.random() * 0.8;
+           puff.scale.set(s,s,s);
+           cloud.add(puff);
+        }
 
-      // Mix of wireframe and solid shapes
-      const isWireframe = Math.random() > 0.4;
-      const material = new THREE.MeshStandardMaterial({
-        color: currentTheme.accent,
-        wireframe: isWireframe,
-        transparent: true,
-        opacity: isWireframe ? 0.25 : 0.12,
-        emissive: currentTheme.glow,
-        emissiveIntensity: 0.15,
-        metalness: 0.3,
-        roughness: 0.7,
+        cloud.position.set(
+            (Math.random() - 0.5) * 40,
+            Math.random() * 6 + 1,
+            (Math.random() - 0.5) * 15 - 5
+        );
+        cloud.userData = { speed: 0.005 + Math.random() * 0.015, bob: Math.random() * Math.PI * 2 };
+        scene.add(cloud);
+        clouds.push(cloud);
+    }
+  }
+
+  function getChromaShaderMaterial(texture) {
+      return new THREE.ShaderMaterial({
+          uniforms: {
+              map: { value: texture }
+          },
+          vertexShader: `
+             varying vec2 vUv;
+             void main() {
+                 vUv = uv;
+                 gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+             }
+          `,
+          fragmentShader: `
+             uniform sampler2D map;
+             varying vec2 vUv;
+             void main() {
+                 vec4 color = texture2D(map, vUv);
+                 // Increased threshold to ensure clean edges on standard white backgrounds
+                 if (color.r > 0.85 && color.g > 0.85 && color.b > 0.85) {
+                     discard;
+                 }
+                 gl_FragColor = color;
+             }
+          `,
+          transparent: true,
+          side: THREE.DoubleSide
       });
-
-      const mesh = new THREE.Mesh(geometry, material);
-
-      // Spread shapes across the view
-      mesh.position.set(
-        (Math.random() - 0.5) * 30,
-        (Math.random() - 0.5) * 20,
-        (Math.random() - 0.5) * 15 - 3
-      );
-
-      // Random initial rotation
-      mesh.rotation.set(
-        Math.random() * Math.PI * 2,
-        Math.random() * Math.PI * 2,
-        Math.random() * Math.PI * 2
-      );
-
-      // Random scale
-      const s = 0.4 + Math.random() * 1.2;
-      mesh.scale.set(s, s, s);
-
-      // Store animation data
-      mesh.userData = {
-        rotSpeed: {
-          x: (Math.random() - 0.5) * 0.008,
-          y: (Math.random() - 0.5) * 0.008,
-          z: (Math.random() - 0.5) * 0.005,
-        },
-        floatOffset: Math.random() * Math.PI * 2,
-        floatSpeed: 0.3 + Math.random() * 0.5,
-        floatAmp: 0.3 + Math.random() * 0.8,
-        baseY: mesh.position.y,
-        baseOpacity: material.opacity,
-        isWireframe,
-      };
-
-      scene.add(mesh);
-      shapes.push(mesh);
-    }
   }
 
-  function createStarField() {
-    const starsGeo = new THREE.BufferGeometry();
-    const starCount = 200;
-    const positions = new Float32Array(starCount * 3);
+  function loadCharacters() {
+       const loader = new THREE.TextureLoader();
+       
+       loader.load('images/boy.png', (tex) => {
+           const mat = getChromaShaderMaterial(tex);
+           const geo = new THREE.PlaneGeometry(8, 8); // Size scale
+           boySprite = new THREE.Mesh(geo, mat);
+           // Position on the left side of the screen
+           boySprite.position.set(-8, -4, 2);
+           scene.add(boySprite);
+       });
 
-    for (let i = 0; i < starCount * 3; i += 3) {
-      positions[i] = (Math.random() - 0.5) * 60;
-      positions[i + 1] = (Math.random() - 0.5) * 40;
-      positions[i + 2] = (Math.random() - 0.5) * 30 - 10;
-    }
-
-    starsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-
-    const starsMat = new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 0.08,
-      transparent: true,
-      opacity: 0.5,
-    });
-
-    const stars = new THREE.Points(starsGeo, starsMat);
-    scene.add(stars);
-  }
-
+       loader.load('images/girl.png', (tex) => {
+           const mat = getChromaShaderMaterial(tex);
+           const geo = new THREE.PlaneGeometry(8, 8);
+           // Position on the right side of the screen
+           girlSprite = new THREE.Mesh(geo, mat);
+           girlSprite.position.set(8, -4, 2);
+           scene.add(girlSprite);
+       });
+   }
+   
   function animate() {
-    animationId = requestAnimationFrame(animate);
+      animationId = requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
 
-    const elapsed = clock.getElapsedTime();
-    const delta = clock.getDelta();
-
-    // ── Smooth background color transition ──
-    currentBgColor.lerp(targetBgColor, 0.02);
-    renderer.setClearColor(currentBgColor);
-    scene.fog.color.copy(currentBgColor);
-
-    // ── Animate shapes ──
-    shapes.forEach((mesh, i) => {
-      const ud = mesh.userData;
-
-      // Rotation
-      const speedMult = 1 + correctBoost * 3;
-      mesh.rotation.x += ud.rotSpeed.x * speedMult;
-      mesh.rotation.y += ud.rotSpeed.y * speedMult;
-      mesh.rotation.z += ud.rotSpeed.z * speedMult;
-
-      // Float up/down
-      mesh.position.y = ud.baseY + Math.sin(elapsed * ud.floatSpeed + ud.floatOffset) * ud.floatAmp;
-
-      // Wrong flash — tint red
-      if (wrongFlash > 0) {
-        mesh.material.emissive.setHex(0xff0000);
-        mesh.material.emissiveIntensity = wrongFlash * 0.8;
-        // Jitter
-        mesh.position.x += (Math.random() - 0.5) * wrongFlash * 0.15;
-        mesh.position.y += (Math.random() - 0.5) * wrongFlash * 0.15;
-      } else {
-        mesh.material.emissive.setHex(currentTheme.glow);
-        mesh.material.emissiveIntensity = 0.15 + correctBoost * 0.4;
-      }
-
-      // Correct boost — pulse opacity
-      if (correctBoost > 0) {
-        mesh.material.opacity = ud.baseOpacity + correctBoost * 0.25;
-      } else {
-        mesh.material.opacity = ud.baseOpacity;
-      }
-    });
-
-    // ── Decay reactive states ──
-    if (correctBoost > 0) correctBoost *= 0.95;
-    if (correctBoost < 0.01) correctBoost = 0;
-
-    if (wrongFlash > 0) wrongFlash *= 0.9;
-    if (wrongFlash < 0.01) wrongFlash = 0;
-
-    // ── Level up particle burst ──
-    if (levelUpBurst) {
-      spawnBurstParticles();
-      levelUpBurst = false;
-    }
-
-    // ── Animate burst particles ──
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.life -= 0.015;
-
-      p.mesh.position.add(p.velocity);
-      p.velocity.multiplyScalar(0.97);
-      p.mesh.rotation.x += 0.05;
-      p.mesh.rotation.y += 0.05;
-      p.mesh.material.opacity = p.life * 0.6;
-      p.mesh.scale.multiplyScalar(0.985);
-
-      if (p.life <= 0) {
-        scene.remove(p.mesh);
-        p.mesh.geometry.dispose();
-        p.mesh.material.dispose();
-        particles.splice(i, 1);
-      }
-    }
-
-    // ── Slight camera sway ──
-    camera.position.x = Math.sin(elapsed * 0.15) * 0.5;
-    camera.position.y = Math.cos(elapsed * 0.1) * 0.3;
-    camera.lookAt(0, 0, 0);
-
-    renderer.render(scene, camera);
-  }
-
-  function spawnBurstParticles() {
-    const count = 25;
-
-    for (let i = 0; i < count; i++) {
-      const geoFn = geometryTypes[Math.floor(Math.random() * geometryTypes.length)];
-      const geo = geoFn();
-
-      const mat = new THREE.MeshStandardMaterial({
-        color: currentTheme.accent,
-        emissive: currentTheme.glow,
-        emissiveIntensity: 0.8,
-        transparent: true,
-        opacity: 0.6,
-        wireframe: Math.random() > 0.5,
+      // Animate clouds
+      clouds.forEach(c => {
+         c.position.x -= c.userData.speed;
+         if (c.position.x < -25) c.position.x = 25;
+         c.position.y += Math.sin(elapsed * 2 + c.userData.bob) * 0.003;
       });
 
-      const mesh = new THREE.Mesh(geo, mat);
-      const s = 0.15 + Math.random() * 0.4;
-      mesh.scale.set(s, s, s);
-      mesh.position.set(0, 0, 5);
+      // Character animations
+      if (boySprite) {
+          // Boy playfully swaying
+          boySprite.rotation.z = Math.sin(elapsed * 1.5) * 0.03;
+          boySprite.position.y = -3 + Math.sin(elapsed * 2) * 0.15;
+      }
+      if (girlSprite) {
+          // Girl jumping excitedly
+          girlSprite.rotation.z = Math.cos(elapsed * 2) * 0.05;
+          girlSprite.position.y = -3 + Math.abs(Math.sin(elapsed * 4)) * 0.6;
+      }
 
-      scene.add(mesh);
+      // ── Animate burst particles ──
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= 0.015;
+        p.mesh.position.add(p.velocity);
+        p.velocity.y -= 0.008; // gravity
+        p.mesh.rotation.z += 0.1;
+        p.mesh.scale.multiplyScalar(0.96);
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
 
-      particles.push({
-        mesh,
-        velocity: new THREE.Vector3(
-          (Math.random() - 0.5) * 0.4,
-          (Math.random() - 0.5) * 0.4,
-          (Math.random() - 0.5) * 0.3
-        ),
-        life: 1.0,
-      });
-    }
+      // Gentle camera sway
+      camera.position.x = Math.sin(elapsed * 0.2) * 0.4;
+      camera.position.y = Math.cos(elapsed * 0.15) * 0.2;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
   }
-
+  
   function onResize() {
+    // Dynamic FOV for mobile/responsive to keep characters visible
+    const isMobile = window.innerWidth < 660; // Better breakpoint detection
+    camera.fov = isMobile ? 85 : 60;
+    
+    // Reposition characters slightly on resize
+    if(boySprite && girlSprite) {
+        let xOffset = isMobile ? 5 : 8;
+        let yOffset = isMobile ? -5 : -4;
+        let scale = isMobile ? 0.7 : 1.0;
+
+        boySprite.position.set(-xOffset, yOffset, 2);
+        girlSprite.position.set(xOffset, yOffset, 2);
+        
+        boySprite.scale.set(scale, scale, scale);
+        girlSprite.scale.set(scale, scale, scale);
+    }
+
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  // ── Public API ──
+  // Draw a 5-point star
+  function createStarShape() {
+      const shape = new THREE.Shape();
+      const outer = 1;
+      const inner = 0.4;
+      for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outer : inner;
+          const a = (i / 10) * Math.PI * 2 - Math.PI/2;
+          if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      return shape;
+  }
+
   return {
     init,
-
     triggerCorrectEffect() {
-      correctBoost = 1;
+       for(let i=0; i<20; i++) {
+           const geo = new THREE.ShapeGeometry(createStarShape());
+           const mat = new THREE.MeshBasicMaterial({ color: 0xffea00, side: THREE.DoubleSide });
+           const mesh = new THREE.Mesh(geo, mat);
+           mesh.scale.set(0.15, 0.15, 0.15);
+           mesh.position.set((Math.random()-0.5)*5, (Math.random()-0.5)*5, 5);
+           scene.add(mesh);
+           particles.push({
+               mesh,
+               velocity: new THREE.Vector3((Math.random()-0.5)*0.3, Math.random()*0.4, (Math.random()-0.5)*0.3),
+               life: 1.0
+           });
+       }
     },
-
-    triggerWrongEffect() {
-      wrongFlash = 1;
+    triggerWrongEffect() { 
+       // Optionally screen shake is handled in CSS/JS
     },
-
-    triggerLevelUpEffect() {
-      levelUpBurst = true;
-      correctBoost = 1;
+    triggerLevelUpEffect() { 
+        this.triggerCorrectEffect(); 
     },
-
-    updateThemeColor(level) {
-      const index = Math.min(Math.floor((level - 1) / 2), levelThemes.length - 1);
-      currentTheme = levelThemes[index];
-      targetBgColor = new THREE.Color(currentTheme.bg);
-
-      // Update accent color on existing shapes
-      shapes.forEach((mesh) => {
-        mesh.material.color.setHex(currentTheme.accent);
-        mesh.material.emissive.setHex(currentTheme.glow);
-      });
-
-      // Update point light
-      const pointLight = scene.children.find(c => c.isPointLight);
-      if (pointLight) pointLight.color.setHex(currentTheme.accent);
-    },
+    updateThemeColor() { 
+        // No-op for nature theme
+    }
   };
 })();

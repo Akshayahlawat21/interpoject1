@@ -1,24 +1,22 @@
-# 🎮 Math Quest
+# 🎮 Math Quest (Kid-Friendly Nature Theme)
 
-Math Quest is a visually stunning, interactive math puzzle game designed to make learning fun! It features beautiful 3D backgrounds powered by Three.js, a modern glassmorphism UI, and synthesized Web Audio API sound effects. Try to answer equations correctly, maintain your health, and level up to unlock more complex operations!
+Math Quest is a visually stunning, interactive math puzzle game designed to make learning fun for kids! It features a beautiful 3D nature background powered by Three.js complete with moving clouds, a modern wooden-tablet UI, and synthesized Web Audio API sound effects. Try to answer equations correctly, maintain your health, and level up to unlock more complex operations!
 
 ## ✨ Features
 
 - **Progressive Difficulty**: Start with basic addition (Level 1) and gradually unlock subtraction, multiplication, and division as you advance through the levels. 
-- **3D Animated Backgrounds**: A captivating background powered by **Three.js** featuring floating geometric shapes, dynamic lighting, and soothing pastel theme colors that transition with each level.
-- **Reactive Environments**:
-  - ✅ Correct answers boost the glowing emission of floating 3D shapes.
-  - ❌ Wrong answers flash the shapes red and jitter them.
-  - 🎉 Leveling up triggers a satisfying 3D particle explosion.
+- **3D Animated Characters & Environments**: A captivating background powered by **Three.js** featuring floating 3D clouds, a bright blue sky, and 2D animated cartoon characters fully integrated into the 3D scene using custom shaders.
+- **Smart Pause & Resume**: Changing tabs or switching apps? The game instantly pauses automatically to save your timer, health, and progress!
+- **Fully Mobile Responsive**: Play effortlessly on any mobile device. The layout, Three.js field of view, and buttons adapt dynamically to any screen width.
+- **Kid-Friendly UI**: Designed with a bright, tactile wooden-tablet aesthetic and colorful buttons for maximum engagement.
 - **Synthesized UI Sounds**: All game sounds (correct/wrong chimes, level-up fanfares, timer warnings) are procedurally generated using the **Web Audio API**—no external audio files required!
-- **Modern UI/UX**: Designed with a sleek glassmorphism aesthetic, responsive layouts, text animations, and an easily visible health and progress bar.
 - **Smart Timer**: The time limit scales dynamically relative to the current level, adding an engaging layer of urgency.
 
 ## 🛠️ Built With
 
-- **HTML5 & CSS3** (Flexbox, Backdrop-Filter)
-- **Vanilla JavaScript** (Game logic, Web Audio API)
-- **Three.js** (3D Environment, Lights, Materials, Animation Loops)
+- **HTML5 & CSS3** (Flexbox, Media Queries)
+- **Vanilla JavaScript** (Game logic, Event Listeners, Web Audio API)
+- **Three.js** (3D Environment, Custom Shader Materials, Sprites)
 - **Outfit Font** (Modern typography via Google Fonts)
 
 ## 🚀 How to Run Locally
