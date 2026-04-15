@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Quest</title>
+  <meta name="description" content="Math Quest — a fun math quiz game with 3D visuals and sound effects">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="level1">
+
+<!-- THREE.JS BACKGROUND CANVAS -->
+<canvas id="threeBg"></canvas>
+
+<!-- TOP BAR -->
+<div id="topBar">
+  <div class="statBox">Level: <span id="level">1</span></div>
+
+  <div id="progressContainer">
+  <div id="progressBar"></div>
+</div>
+
+  <div class="statBox">⏱ Time: <span id="timer">20</span></div>
+
+  <div class="statBox">⭐ Score: <span id="score">0</span></div>
+
+  <div class="statBox">🏆High:<span id="highScore">0</span></div>
+</div>
+
+
+<!-- START SCREEN -->
+<div id="startScreen">
+
+  <div id="startCard">
+    <h1>🎮 Math Quest</h1>
+
+    <button onclick="startGame()">▶ Start Game</button>
+
+    <button id="soundToggleBtn" onclick="toggleSound()">🔊 Sound: ON</button>
+
+    <div id="highScoreDisplay">High Score: 0</div>
+  </div>
+
+</div>
+
+<!-- RETRY -->
+<button id="retryBtn" onclick="restartGame()">🔁 Retry</button>
+
+
+<!-- HEALTH -->
+<div id="health">❤️❤️❤️❤️❤️</div>
+
+
+
+<!-- STARS -->
+<div id="stars">⭐</div>
+
+<!-- CHARACTER -->
+<img  id="character" src="images/happy.png">
+
+<!-- QUIZ CARD -->
+<div id="quizCard">
+  <h2>Pick the correct answer</h2>
+  <div id="question"></div>
+
+  <button class="option"></button>
+  <button class="option"></button>
+  <button class="option"></button>
+  <p id="feedbackMsg"></p>
+</div>
+
+<!-- LEVEL POPUP -->
+<div id="levelPopup">LEVEL UP 🎉</div>
+
+<!-- SCRIPTS -->
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="sounds.js"></script>
+<script src="three-bg.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

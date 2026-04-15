@@ -1,0 +1,387 @@
+/* ═══════════════════════════════════════════════════════════
+   🎮 MATH QUEST — STYLES
+   ═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Outfit', Arial, sans-serif;
+  overflow: hidden;
+  transition: background 0.5s;
+  min-height: 100vh;
+  color: #fff;
+}
+
+/* ── THREE.JS CANVAS ── */
+#threeBg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+/* ── TOP BAR ── */
+#topBar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 12px 20px;
+  height: 56px;
+
+  background: rgba(10, 10, 46, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ── STAT BOXES ── */
+.statBox {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 6px 14px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  font-size: 0.85rem;
+  color: #e0e0e0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.statBox:hover {
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ── PROGRESS BAR ── */
+#progressContainer {
+  width: 220px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(to right, #00ff88, #00c3ff);
+  border-radius: 10px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px rgba(0, 195, 255, 0.4);
+}
+
+/* ── STARS ── */
+#stars {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  font-size: 1.8rem;
+  padding: 4px 0;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+/* ── CHARACTER ── */
+#character {
+  position: absolute;
+  top: 62%;
+  left: 65%;
+  width: 110px;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+  transition: transform 0.2s ease;
+}
+
+/* ── QUIZ CARD ── */
+#quizCard {
+  position: relative;
+  z-index: 10;
+  width: 340px;
+  margin: 80px auto;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 28px 24px;
+  border-radius: 24px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+#quizCard h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 8px;
+}
+
+#question {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 12px 0 20px;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(0, 195, 255, 0.3);
+}
+
+/* ── OPTION BUTTONS ── */
+.option {
+  display: block;
+  margin: 10px auto;
+  padding: 12px;
+  width: 85%;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, rgba(0, 195, 255, 0.3), rgba(0, 255, 136, 0.15));
+  color: #fff;
+  font-family: 'Outfit', Arial, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.option:hover {
+  transform: scale(1.06);
+  background: linear-gradient(135deg, rgba(0, 195, 255, 0.5), rgba(0, 255, 136, 0.3));
+  box-shadow: 0 4px 20px rgba(0, 195, 255, 0.3);
+}
+
+.option:active {
+  transform: scale(0.97);
+}
+
+/* ── FEEDBACK MESSAGE ── */
+#feedbackMsg {
+  margin-top: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-height: 1.4em;
+}
+
+/* ── HEALTH ── */
+#health {
+  position: fixed;
+  top: 64px;
+  left: 20px;
+  font-size: 1.4rem;
+  z-index: 10;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* ── START SCREEN ── */
+#startScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: rgba(10, 10, 46, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#startCard {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 40px 50px;
+  border-radius: 28px;
+  text-align: center;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: fadeInScale 0.5s ease-out;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+#startCard h1 {
+  margin-bottom: 24px;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #00c3ff, #00ff88);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+
+#startCard button {
+  display: block;
+  width: 220px;
+  margin: 12px auto;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(0, 195, 255, 0.4), rgba(0, 255, 136, 0.2));
+  color: white;
+  font-family: 'Outfit', Arial, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#startCard button:hover {
+  transform: scale(1.06);
+  background: linear-gradient(135deg, rgba(0, 195, 255, 0.6), rgba(0, 255, 136, 0.35));
+  box-shadow: 0 6px 24px rgba(0, 195, 255, 0.3);
+}
+
+#highScoreDisplay {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 600;
+}
+
+/* ── RETRY BUTTON ── */
+#retryBtn {
+  display: none;
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+
+  padding: 14px 36px;
+  font-size: 1.2rem;
+  font-family: 'Outfit', Arial, sans-serif;
+  font-weight: 700;
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  border-radius: 18px;
+
+  background: linear-gradient(135deg, rgba(255, 77, 77, 0.6), rgba(204, 0, 0, 0.4));
+  color: white;
+  backdrop-filter: blur(8px);
+
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255, 0, 0, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#retryBtn:hover {
+  transform: translateX(-50%) scale(1.08);
+  box-shadow: 0 8px 32px rgba(255, 0, 0, 0.35);
+}
+
+/* ── LEVEL POPUP ── */
+#levelPopup {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  z-index: 50;
+
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.2));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  padding: 24px 48px;
+  font-size: 2rem;
+  font-weight: 800;
+  display: none;
+  border-radius: 24px;
+  color: #ffd700;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+  box-shadow: 0 12px 40px rgba(255, 215, 0, 0.2);
+  animation: popIn 0.4s ease-out forwards;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ── SHAKE ANIMATION ── */
+.shake {
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0% { transform: translate(3px, 3px); }
+  25% { transform: translate(-3px, -3px); }
+  50% { transform: translate(3px, -3px); }
+  75% { transform: translate(-3px, 3px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ── BOUNCE ANIMATION ── */
+.bounce {
+  animation: bounce 0.3s;
+}
+
+@keyframes bounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  #topBar {
+    padding: 8px 12px;
+    height: 48px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .statBox {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+  }
+
+  #progressContainer {
+    width: 100px;
+  }
+
+  #quizCard {
+    width: 90%;
+    margin: 60px auto;
+    padding: 20px 16px;
+  }
+
+  #startCard {
+    padding: 28px 24px;
+  }
+
+  #startCard h1 {
+    font-size: 1.6rem;
+  }
+
+  #character {
+    width: 80px;
+  }
+}
